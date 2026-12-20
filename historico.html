@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico — Lista de Compras</title>
+  <meta name="theme-color" content="#c8432d">
+  <link rel="icon" type="image/svg+xml" href="img/cesta.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-historico">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="app.html">Lista de Compras</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="app.html" class="nav-link">Nova compra</a>
+        <a href="historico.html" class="nav-link is-active" aria-current="page">Histórico</a>
+      </nav>
+      <div class="user-box">
+        <span id="user-email" class="user-email"></span>
+        <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="container" hidden>
+    <h1 class="page-title">Histórico de compras</h1>
+
+    <section class="card filtros">
+      <div class="field field-month">
+        <label for="filtro-mes">Filtrar por mês</label>
+        <div class="field-inline">
+          <input type="month" id="filtro-mes" class="input">
+          <button type="button" id="btn-limpar-filtro" class="btn btn-secondary btn-sm">Limpar</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="lista-historico"></div>
+
+    <p id="estado-carregando" class="muted estado" hidden>Carregando…</p>
+
+    <div id="estado-erro" class="alert alert-error" role="alert" hidden>
+      <span id="erro-texto"></span>
+      <button type="button" id="btn-retry" class="btn btn-secondary btn-sm">Tentar novamente</button>
+    </div>
+
+    <div id="estado-vazio" class="card estado-vazio" hidden>
+      <p id="vazio-texto"></p>
+      <a href="app.html" class="btn btn-primary">Registrar uma compra</a>
+    </div>
+
+    <button type="button" id="btn-mais" class="btn btn-secondary btn-block" hidden>Carregar mais</button>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/historico.js"></script>
+</body>
+</html>

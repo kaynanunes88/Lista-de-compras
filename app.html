@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova compra — Lista de Compras</title>
+  <meta name="theme-color" content="#c8432d">
+  <link rel="icon" type="image/svg+xml" href="img/cesta.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-app">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="app.html">Lista de Compras</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="app.html" class="nav-link is-active" aria-current="page">Nova compra</a>
+        <a href="historico.html" class="nav-link">Histórico</a>
+      </nav>
+      <div class="user-box">
+        <span id="user-email" class="user-email"></span>
+        <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Fica oculto até a verificação de login terminar (evita "piscar" a tela para quem não está logado) -->
+  <p id="app-carregando" class="muted estado" hidden>Carregando sua lista…</p>
+
+  <main id="app-main" class="container" hidden>
+    <h1 class="page-title">Nova compra</h1>
+    <p id="rascunho-status" class="rascunho-status" role="status" hidden></p>
+
+    <form id="form-compra" novalidate>
+
+      <section class="card">
+        <div class="field field-date">
+          <label for="data-compra">Data da compra</label>
+          <input type="date" id="data-compra" class="input" required>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Itens</h2>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="add-item">+ Adicionar item</button>
+        </div>
+
+        <div class="busca" role="search">
+          <label for="busca-itens" class="sr-only">Buscar item na lista</label>
+          <div class="busca-campo">
+            <input type="search" id="busca-itens" class="input" placeholder="Buscar produto ou marca…"
+                   autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+            <button type="button" id="btn-limpar-busca" class="busca-limpar" aria-label="Limpar busca" hidden>&times;</button>
+          </div>
+          <p id="busca-status" class="busca-status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tabela-itens tabela-responsiva">
+            <thead>
+              <tr>
+                <th scope="col">Produto</th>
+                <th scope="col">Marca <span class="opcional">(opcional)</span></th>
+                <th scope="col" class="col-num">Qtd.</th>
+                <th scope="col" class="col-num">Preço unit. (R$)</th>
+                <th scope="col" class="col-num">Subtotal</th>
+                <th scope="col"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="itens-body"></tbody>
+          </table>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-block btn-add-bottom" data-action="add-item">+ Adicionar item</button>
+      </section>
+
+      <section class="total-bar" aria-label="Resumo da compra">
+        <div class="total-info">
+          <span class="total-label">Total geral</span>
+          <span id="total-itens" class="total-count">0 itens</span>
+        </div>
+        <strong id="total-geral" class="total-valor">R$ 0,00</strong>
+        <button type="submit" id="btn-salvar" class="btn btn-primary btn-lg">Salvar compra</button>
+      </section>
+
+    </form>
+  </main>
+
+  <!-- Modelo de linha de item (clonado pelo JS) -->
+  <template id="item-template">
+    <tr class="item-row">
+      <!-- Linha-resumo: só aparece no celular/tablet; toque para abrir ou recolher o item -->
+      <td class="cell-resumo">
+        <button type="button" class="item-resumo" data-action="toggle" aria-expanded="true">
+          <span class="resumo-texto">
+            <span class="resumo-nome is-vazio" data-field="resumo-nome">Novo item</span>
+            <small class="resumo-detalhe" data-field="resumo-detalhe"></small>
+          </span>
+          <span class="resumo-subtotal" data-field="resumo-subtotal">R$ 0,00</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </td>
+      <td data-label="Produto">
+        <input type="text" class="input" data-field="produto" aria-label="Produto"
+               placeholder="Ex.: Arroz" maxlength="120" autocomplete="off" enterkeyhint="next">
+      </td>
+      <td data-label="Marca">
+        <input type="text" class="input" data-field="marca" aria-label="Marca (opcional)"
+               placeholder="Opcional" maxlength="80" autocomplete="off" enterkeyhint="next">
+      </td>
+      <td data-label="Qtd." class="col-num">
+        <input type="text" class="input" data-field="quantidade" aria-label="Quantidade"
+               value="1" inputmode="decimal" autocomplete="off" enterkeyhint="next">
+      </td>
+      <td data-label="Preço unit." class="col-num">
+        <input type="text" class="input" data-field="preco" aria-label="Preço unitário em reais"
+               placeholder="0,00" inputmode="decimal" autocomplete="off" enterkeyhint="next">
+      </td>
+      <td data-label="Subtotal" class="col-num cell-subtotal">
+        <output data-field="subtotal">R$ 0,00</output>
+      </td>
+      <td class="cell-actions">
+        <button type="button" class="btn btn-icon btn-remove" data-action="remove"
+                aria-label="Remover item" title="Remover item">&times;</button>
+      </td>
+    </tr>
+  </template>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/compra.js"></script>
+</body>
+</html>

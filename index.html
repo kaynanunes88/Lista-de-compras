@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Lista de Compras</title>
+  <meta name="theme-color" content="#c8432d">
+  <link rel="icon" type="image/svg+xml" href="img/cesta.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-auth">
+
+  <main class="auth-wrapper">
+    <section class="auth-card" aria-labelledby="auth-titulo">
+      <h1 id="auth-titulo" class="brand brand-lg">Lista de Compras</h1>
+      <p class="auth-subtitle">Registre o que você comprou em cada dia.</p>
+
+      <div class="segmented" role="group" aria-label="Tipo de acesso">
+        <button type="button" id="tab-login" class="segmented-btn is-active" aria-pressed="true">Entrar</button>
+        <button type="button" id="tab-signup" class="segmented-btn" aria-pressed="false">Criar conta</button>
+      </div>
+
+      <form id="form-auth" novalidate>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" class="input" autocomplete="email" inputmode="email"
+                 autocapitalize="none" spellcheck="false" required>
+        </div>
+
+        <div class="field">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" class="input" autocomplete="current-password" minlength="8" required>
+          <p id="senha-dica" class="field-hint" hidden>Mínimo de 8 caracteres.</p>
+        </div>
+
+        <div class="field" id="campo-confirma" hidden>
+          <label for="senha2">Confirmar senha</label>
+          <input type="password" id="senha2" class="input" autocomplete="new-password">
+        </div>
+
+        <p id="auth-msg" class="alert" role="alert" hidden></p>
+
+        <button type="submit" id="btn-auth" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
